@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="google-site-verification" content="google-site-verification=qrG3jqB4RV2wRBqDtZFTw5gTsLrT0iBZjenKKSiyOXE" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureDrop — Private Vault & PIN Share</title>
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#00e5c3" />
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </head>
+  <body>
+    <div id="topLeftBrandCorner" class="top-left-brand">
+      <svg class="sd-logo-svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <path d="M16 2L28 9V23L16 30L4 23V9L16 2Z" fill="none" stroke="#00e5c3" stroke-width="2" />
+        <path d="M16 7.5L23 11.2V16.8C23 21.1 19.9 24.4 16 25.5C12.1 24.4 9 21.1 9 16.8V11.2L16 7.5Z" fill="rgba(0,229,195,0.16)" stroke="#00e5c3" stroke-width="1.6" />
+        <rect x="13.5" y="15.2" width="5" height="4.4" rx="1" fill="#00e5c3" />
+        <path d="M14.5 15.2V13.8C14.5 12.9 15.2 12.2 16 12.2C16.8 12.2 17.5 12.9 17.5 13.8V15.2" fill="none" stroke="#00e5c3" stroke-width="1.5" />
+      </svg>
+      <span>Secure<strong>Drop</strong></span>
+    </div>
+
+    <header id="appHeader" class="app-header hidden">
+      <div class="brand-wrap">
+        <svg class="sd-logo-svg" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <path d="M16 2L28 9V23L16 30L4 23V9L16 2Z" fill="none" stroke="#00e5c3" stroke-width="2" />
+          <path d="M16 7.5L23 11.2V16.8C23 21.1 19.9 24.4 16 25.5C12.1 24.4 9 21.1 9 16.8V11.2L16 7.5Z" fill="rgba(0,229,195,0.14)" stroke="#00e5c3" stroke-width="1.6" />
+          <rect x="13.5" y="15.2" width="5" height="4.4" rx="1" fill="#00e5c3" />
+          <path d="M14.5 15.2V13.8C14.5 12.9 15.2 12.2 16 12.2C16.8 12.2 17.5 12.9 17.5 13.8V15.2" fill="none" stroke="#00e5c3" stroke-width="1.5" />
+        </svg>
+        <span class="brand-name">Secure<strong>Drop</strong></span>
+      </div>
+
+      <nav class="top-nav">
+        <button type="button" id="navFilesBtn" class="nav-pill active">📁 My Files</button>
+        <button type="button" id="navUploadBtn" class="nav-pill">⬆️ Upload</button>
+        <button type="button" id="navReceiveBtn" class="nav-pill">⬇️ Receive</button>
+        <button type="button" id="navHistoryBtn" class="nav-pill">🕒 History</button>
+      </nav>
+
+      <div class="profile-wrap">
+        <button type="button" id="profileBtn" class="profile-btn" title="Account">
+          <span id="userEmailBadge">Profile</span>
+        </button>
+        <div id="profileMenu" class="profile-menu hidden">
+          <div class="profile-info-item">
+            <span class="profile-info-label">Name</span>
+            <strong id="profileNameValue" class="profile-info-value">User</strong>
+          </div>
+          <div class="profile-info-item">
+            <div class="profile-phone-head">
+              <span class="profile-info-label">Phone No</span>
+              <button type="button" id="editPhoneBtn" class="profile-mini-btn">Edit</button>
+            </div>
+            <strong id="profilePhoneValue" class="profile-info-value">Not added</strong>
+            <div id="phoneEditRow" class="profile-phone-edit hidden">
+              <input
+                id="profilePhoneInput"
+                type="tel"
+                placeholder="+91 98765 43210"
+                autocomplete="tel"
+              />
+              <button type="button" id="savePhoneBtn" class="btn-primary profile-save-btn">Save</button>
+            </div>
+          </div>
+          <div class="profile-menu-divider"></div>
+          <button type="button" id="logoutBtn" class="menu-item danger">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- AUTH VIEW -->
+    <main id="authView" class="auth-shell">
+      <div class="auth-layout">
+        <section class="auth-hero">
+          <div class="hero-pill">VAULT • SECRET NOTES • PIN DROP</div>
+
+          <h1>Save Files &amp; Share <span>Privately</span></h1>
+          <p>
+            Organize personal documents in folders, share secret notes or expiring files with 6-digit PINs, and scan pages into PDFs.
+          </p>
+
+          <div class="hero-features">
+            <div class="hero-feat">
+              <span class="feat-icon">📁</span>
+              <strong>Smart Vault</strong>
+            </div>
+            <div class="hero-feat">
+              <span class="feat-icon">⚡</span>
+              <strong>QR &amp; PIN Drop</strong>
+            </div>
+            <div class="hero-feat">
+              <span class="feat-icon">🔒</span>
+              <strong>Burn After Read</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="auth-card">
+          <div class="auth-tabs">
+            <button type="button" id="tabLogin" class="auth-tab active">Login</button>
+            <button type="button" id="tabSignup" class="auth-tab">Create Account</button>
+          </div>
+
+          <div class="auth-card-head">
+            <div class="auth-card-icon">
+              <svg class="sd-logo-svg" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+                <path d="M16 2L28 9V23L16 30L4 23V9L16 2Z" fill="none" stroke="#00e5c3" stroke-width="2" />
+                <path d="M16 7.5L23 11.2V16.8C23 21.1 19.9 24.4 16 25.5C12.1 24.4 9 21.1 9 16.8V11.2L16 7.5Z" fill="rgba(0,229,195,0.16)" stroke="#00e5c3" stroke-width="1.6" />
+                <rect x="13.5" y="15.2" width="5" height="4.4" rx="1" fill="#00e5c3" />
+                <path d="M14.5 15.2V13.8C14.5 12.9 15.2 12.2 16 12.2C16.8 12.2 17.5 12.9 17.5 13.8V15.2" fill="none" stroke="#00e5c3" stroke-width="1.5" />
+              </svg>
+            </div>
+            <h2 id="authTitle">Welcome Back</h2>
+            <p id="authSubtitle">Login to access your files, notes &amp; transfers.</p>
+          </div>
+
+          <div id="authAlert" class="alert hidden"></div>
+
+          <form id="authForm" class="auth-form">
+            <div id="nameField" class="field-group hidden">
+              <label for="authName">Full Name</label>
+              <input id="authName" type="text" placeholder="Full Name" autocomplete="name" />
+            </div>
+
+            <div class="field-group">
+              <input id="authEmail" type="email" placeholder="✉️ Email Address" required autocomplete="email" />
+            </div>
+
+            <div class="field-group">
+              <div class="password-row">
+                <input id="authPassword" type="password" placeholder="🔒 Password" required autocomplete="current-password" />
+                <button type="button" id="togglePwdBtn" class="icon-btn" aria-label="Toggle password">👁️</button>
+              </div>
+            </div>
+
+            <div id="loginExtras" class="auth-extras">
+              <label class="check-inline">
+                <input id="rememberMeCheck" type="checkbox" checked />
+                <span>Remember me</span>
+              </label>
+              <button type="button" id="forgotPwdBtn" class="link-btn">Forgot Password?</button>
+            </div>
+
+            <button type="submit" id="authSubmitBtn" class="btn-primary full-width">Login</button>
+          </form>
+
+          <div class="divider"><span>or continue with</span></div>
+
+          <div class="oauth-row">
+            <button type="button" id="googleAuthBtn" class="oauth-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.48z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.28 24 12 24z" />
+                <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26A11.98 11.98 0 0 0 0 12c0 1.93.46 3.76 1.26 5.38l4.02-3.1z" />
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.28 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z" />
+              </svg>
+              <span>Google</span>
+            </button>
+
+            <button type="button" id="githubAuthBtn" class="oauth-btn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.58v-2.16c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .3z" />
+              </svg>
+              <span>GitHub</span>
+            </button>
+          </div>
+
+          <p class="auth-switch">
+            <span id="switchText">Don't have an account?</span>
+            <button type="button" id="switchModeBtn" class="link-btn bold">Create Account</button>
+          </p>
+        </section>
+      </div>
+
+      <!-- PUBLIC PIN BAR -->
+      <section class="public-pin-strip">
+        <div class="public-pill">PUBLIC PIN ACCESS • NO LOGIN NEEDED</div>
+        <div class="public-pin-body">
+          <div>
+            <h2>Receive File or Secret Note with 6-Digit PIN</h2>
+            <p class="muted">Have a PIN? Enter it below to download the shared file or reveal a secret note before expiry.</p>
+          </div>
+          <div id="publicReceiveAlert" class="alert hidden"></div>
+          <div class="public-pin-controls">
+            <input
+              id="publicPinInput"
+              type="text"
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="0  0  0  0  0  0"
+              class="pin-spaced-input"
+            />
+            <button type="button" id="publicReceiveBtn" class="btn-primary">Verify &amp; Retrieve</button>
+          </div>
+        </div>
+        <div id="publicDownloadCard" class="download-card hidden">
+          <div id="publicDownloadFileName" class="file-item-name"></div>
+          <div id="publicDownloadFileMeta" class="muted"></div>
+          <pre id="publicSecretNoteBox" class="note-preview-box hidden"></pre>
+          <a id="publicDownloadLink" class="btn-primary" href="#" download>Download Item</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- APP VIEW -->
+    <main id="appView" class="app-shell hidden">
+      <div class="top-status-wrap">
+        <span class="top-status-pill"><span class="status-dot"></span> PERSONAL VAULT • SECRET NOTES • PIN DROP</span>
+      </div>
+
+      <!-- PANEL 1: MY FILES -->
+      <section id="panel-files" class="panel-card">
+        <div class="panel-header-row">
+          <div>
+            <p class="eyebrow">OKEN-STYLE PERSONAL VAULT</p>
+            <h2>My Saved Files</h2>
+            <p class="muted">Organize files in folders, star favorites, preview/download anytime, or generate a share PIN.</p>
+          </div>
+          <div class="vault-stats">
+            <span id="vaultCountBadge" class="stat-pill">0 Files</span>
+            <span id="vaultSizeBadge" class="stat-pill">0 B / 100 MB</span>
+          </div>
+        </div>
+
+        <div class="quota-track">
+          <div id="quotaBarFill" class="quota-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="vaultAlert" class="alert hidden"></div>
+
+        <div class="vault-toolbar">
+          <input id="vaultSearchInput" type="search" placeholder="Search saved files by name..." />
+          <select id="vaultFolderFilter">
+            <option value="all">All Folders</option>
+          </select>
+          <select id="vaultCategoryFilter">
+            <option value="all">All Types</option>
+            <option value="starred">Starred</option>
+            <option value="pdf">PDF</option>
+            <option value="image">Images</option>
+            <option value="doc">Docs</option>
+            <option value="enc">Encrypted (.sdenc)</option>
+          </select>
+          <select id="vaultTargetFolder" title="Target folder for new file">
+            <option value="General">General</option>
+          </select>
+          <label class="btn-primary upload-label-btn">
+            + Save File
+            <input id="vaultFileInput" type="file" hidden />
+          </label>
+        </div>
+
+        <div id="vaultFilesList" class="files-grid"></div>
+
+        <div id="vaultSharePinCard" class="pin-card hidden">
+          <div class="pin-top">
+            <div>
+              <span class="pin-label">6-DIGIT SHARE PIN</span>
+              <div id="vaultSharePinValue" class="pin-code">------</div>
+              <div id="vaultSharePinMeta" class="muted"></div>
+            </div>
+            <button type="button" id="copyVaultPinBtn" class="btn-soft-action">Copy PIN</button>
+          </div>
+          <canvas id="vaultShareQr" width="120" height="120"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEL 2: UPLOAD & DROP -->
+      <section id="panel-upload" class="panel-card upload-center-card hidden">
+        <div class="upload-center-head">
+          <div class="upload-cloud-icon">☁️</div>
+          <h2>Upload &amp; Drop</h2>
+        </div>
+
+        <div id="uploadAlert" class="alert hidden"></div>
+
+        <div class="upload-mode-bar">
+          <button type="button" id="modeFileBtn" class="upload-mode-tab active">File / Scan Drop</button>
+          <button type="button" id="modeNoteBtn" class="upload-mode-tab">Secret Note PIN</button>
+        </div>
+
+        <div id="fileDropPanel">
+          <div id="dropZone" class="drop-zone">
+            <div class="drop-file-icon">📄</div>
+            <p id="dropMainText" class="drop-main">Drag &amp; drop a file here</p>
+            <p id="dropSubText" class="muted">PDF, JPG, PNG, TXT, DOCX • Up to 5 MB</p>
+          </div>
+          <div class="drop-cta-row">
+            <label class="btn-primary drop-cta-btn">
+              📁 Choose File
+              <input id="fileInput" type="file" hidden />
+            </label>
+            <button type="button" id="openScannerBtn" class="btn-soft-action drop-cta-btn">📷 Scan to PDF</button>
+          </div>
+        </div>
+
+        <div id="secretNotePanel" class="hidden">
+          <textarea id="secretNoteInput" rows="6" placeholder="Type your secret note, password, or message..."></textarea>
+        </div>
+
+        <div class="upload-check-stack">
+          <label class="check-box-row">
+            <input id="alsoSaveToVaultCheck" type="checkbox" checked />
+            <span>Also save a copy in My Files</span>
+          </label>
+          <label class="check-box-row">
+            <input id="burnAfterReadCheck" type="checkbox" />
+            <span>Burn After Reading (Expire immediately after 1st retrieval)</span>
+          </label>
+        </div>
+
+        <div class="upload-bottom-bar">
+          <select id="expirySelect">        
+            <option value="50sec">Expires in 50 seconds</option>
+            <option value="1m">Expires in 1 Minutes</option>
+            <option value="5m">Expires in 5 Minutes</option>
+            <option value="15m">Expires in 15 Minutes</option>
+            <option value="1h">Expires in 1 Hour</option>
+            <option value="24h">Expires in 24 Hours</option>
+          </select>
+          <button type="button" id="uploadBtn" class="btn-primary generate-pin-btn">Generate PIN</button>
+        </div>
+
+        <div id="pinCard" class="pin-card hidden">
+          <div class="pin-top">
+            <div>
+              <span class="pin-label">GENERATED PIN</span>
+              <div id="pinValue" class="pin-code">------</div>
+              <div id="pinMeta" class="muted"></div>
+            </div>
+            <button type="button" id="copyBtn" class="btn-soft-action">Copy PIN</button>
+          </div>
+          <canvas id="uploadShareQr" width="128" height="128"></canvas>
+        </div>
+      </section>
+
+      <!-- PANEL 3: RECEIVE -->
+      <section id="panel-receive" class="panel-card receive-center-card hidden">
+        <div class="receive-center-head">
+          <div class="receive-lock-icon">🔒</div>
+          <h2>Receive File or Note</h2>
+          <p class="muted">Enter the 6-digit PIN to verify access and retrieve your file or secret note.</p>
+        </div>
+
+        <div id="receiveAlert" class="alert hidden"></div>
+
+        <div class="receive-pin-stack">
+          <input
+            id="receivePinInput"
+            type="text"
+            maxlength="6"
+            inputmode="numeric"
+            placeholder="0  0  0  0  0  0"
+            class="pin-spaced-input"
+          />
+          <button type="button" id="receiveBtn" class="btn-primary full-width">Verify PIN &amp; Retrieve</button>
+        </div>
+
+        <div id="downloadCard" class="download-card hidden">
+          <div id="downloadFileName" class="file-item-name"></div>
+          <div id="downloadFileMeta" class="muted"></div>
+          <pre id="vaultSecretNoteBox" class="note-preview-box hidden"></pre>
+          <a id="downloadLink" class="btn-primary" href="#" download>Download Item</a>
+        </div>
+      </section>
+
+      <!-- PANEL 4: HISTORY -->
+      <section id="panel-history" class="panel-card hidden">
+        <div class="panel-header-row">
+          <div>
+            <p class="eyebrow">ACTIVITY &amp; ACCESS CONTROL</p>
+            <h2>Transfer History</h2>
+            <p class="muted">View sent PIN shares, secret notes, status, or revoke active PINs anytime.</p>
+          </div>
+          <button type="button" id="refreshHistoryBtn" class="btn-soft-action">Refresh</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <!-- BOTTOM 3 CARDS ROW -->
+      <section class="highlights-grid">
+        <div class="highlight-card">
+          <div class="hl-icon">📁</div>
+          <div>
+            <h3>Folders &amp; Vault</h3>
+            <p>Organize documents, stars &amp; quota.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="hl-icon">⚡</div>
+          <div>
+            <h3>QR, Timer &amp; Notes</h3>
+            <p>Share files or secret notes with QR &amp; PIN.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="hl-icon">🗂️</div>
+          <div>
+            <h3>Burn &amp; Revoke</h3>
+            <p>One-time read or instant PIN revoke.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCANNER MODAL -->
+    <div id="scannerModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Camera Document Scanner</h3>
+          <button type="button" id="closeScannerBtn" class="icon-btn">&times;</button>
+        </div>
+        <div class="scanner-controls">
+          <label class="btn-primary">
+            <span id="captureBtnLabel">Capture Page 1</span>
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple hidden />
+          </label>
+          <select id="scanFilterSelect">
+            <option value="enhanced">Enhanced Scan</option>
+            <option value="bw">Black &amp; White Doc</option>
+            <option value="original">Original</option>
+          </select>
+          <input id="pdfNameInput" type="text" placeholder="Scanned_Document" />
+        </div>
+        <div id="scannedPagesGrid" class="scanned-grid"></div>
+        <button type="button" id="buildPdfBtn" class="btn-primary full-width" disabled>Convert to PDF (0 Pages)</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW MODAL -->
+    <div id="previewModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="previewTitle">Preview</h3>
+          <button type="button" id="closePreviewBtn" class="icon-btn">&times;</button>
+        </div>
+        <div id="previewBody" class="preview-body"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
